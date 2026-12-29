@@ -60,6 +60,8 @@
   .pay-c{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.7rem .8rem;border:1px solid var(--bd);border-radius:.625rem;background:var(--sub);transition:.15s}
   .pay input:checked+.pay-c{border-color:var(--acc);background:var(--accs);box-shadow:0 0 0 1px var(--acc)}
   .pay input:focus-visible+.pay-c{outline:2px solid var(--acc);outline-offset:2px}
+  .pro-cta{display:block;width:100%;text-align:center;border-radius:.875rem;padding:.8rem .9rem;font-weight:800;font-size:.9rem;color:#fff;background:linear-gradient(135deg,#f59e0b,#ef4444 55%,#a855f7);box-shadow:0 6px 20px rgba(239,68,68,.35);transition:transform .15s}
+  .pro-cta:hover{transform:translateY(-1px)}.pro-cta small{display:block;font-weight:600;font-size:.7rem;opacity:.92;margin-top:2px}
   .nav{position:relative;display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;padding:.62rem .8rem;border-radius:.625rem;font-size:.875rem;font-weight:600;color:var(--t3);transition:.15s;cursor:pointer}
   .nav{--nc:var(--t3);color:var(--t1)}
   .nav:hover .nic{background:color-mix(in srgb,var(--nc) 34%,transparent)}
@@ -203,7 +205,7 @@
 
 <!-- MARCA DE AGUA DISCRETA -->
 <footer class="hr py-2 px-4 pb-24 lg:pb-2 text-right" style="background:var(--bg)">
-  <p class="select-none" style="font-size:11px;opacity:.5;letter-spacing:.01em">© 2026 Ordenaqr · App creada por Martín Figueroa Wottitz · Todos los derechos reservados · v2026.11.14</p>
+  <p class="select-none" style="font-size:11px;opacity:.5;letter-spacing:.01em">© 2026 Ordenaqr · App creada por Martín Figueroa Wottitz · Todos los derechos reservados · v2026.12.29</p>
   <p class="mt-1" style="font-size:12px;opacity:.75"><button data-act="legal" data-k="priv" class="underline">Privacidad y seguridad</button> · <button data-act="legal" data-k="reem" class="underline">Cancelación y pagos</button></p>
 </footer>
 
@@ -241,6 +243,29 @@ function modal(html, wide){
   d.innerHTML = `<div class="card w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} max-h-[92vh] overflow-y-auto !rounded-b-none sm:!rounded-2xl p-6">${html}</div>`;
   d.addEventListener('mousedown', e => { if (e.target === d) closeModal(); });
   document.body.appendChild(d);
+}
+function proModal(){
+  const ok = t => `<li class="flex gap-2 text-sm t2"><span class="tok font-bold shrink-0">✓</span><span>${t}</span></li>`;
+  modal(`<div class="space-y-4">
+    <div><span class="tag" style="background:linear-gradient(135deg,#f59e0b,#ef4444 55%,#a855f7);color:#fff">⭐ Plan Pro</span>
+      <h2 class="fd text-2xl font-bold t1 mt-2 leading-tight">Que tus clientes pidan solos y vos solo cobrás</h2>
+      <p class="text-sm t3 mt-1">Pasás de tener una carta en el celular a tener todo tu local ordenado.</p></div>
+    <div class="sub p-4"><p class="font-bold t1 text-sm mb-2">Ya tenés (Carta Digital)</p><ul class="space-y-1.5">${ok('Tu carta con fotos y precios')}${ok('Un QR para cada mesa')}${ok('Botón “Pedir y llamar al mozo”: descuenta el stock')}</ul></div>
+    <div class="card p-4" style="border-color:var(--acc)"><p class="font-bold t1 text-sm mb-2">Con Pro sumás</p><ul class="space-y-2">
+      ${ok('<b class="t1">Efectivo o transferencia:</b> el cliente elige cómo paga, con tu alias a la vista.')}
+      ${ok('<b class="t1">Comandas con el número de mesa:</b> el pedido sale a cocina o a caja sin que nadie lo anote.')}
+      ${ok('<b class="t1">Pedidos en vivo en cocina y caja,</b> con aviso sonoro cuando entra uno nuevo.')}
+      ${ok('<b class="t1">Caja y cierre del día:</b> cobrás, ves efectivo y transferencias, y sabés cuánto vendiste.')}
+      ${ok('<b class="t1">Stock automático:</b> cuando se acaba un producto, deja de aparecer solo.')}
+      ${ok('<b class="t1">Estadísticas:</b> lo más vendido, ventas por día y ticket promedio.')}
+      ${ok('<b class="t1">Delivery y retiro,</b> con costo de envío por distancia.')}
+      ${ok('<b class="t1">Menos errores y menos idas y vueltas</b> del mozo: atendés más mesas con el mismo equipo.')}</ul></div>
+    <div class="sub p-4 text-center"><p class="text-xs t3 font-semibold">Precio de lanzamiento</p>
+      <p class="fd text-3xl font-bold t1 mt-1">$50.000 <span class="text-sm t3 font-semibold">el primer mes</span></p>
+      <p class="text-sm t2 mt-1">Después, <b class="t1">$90.000 por mes</b>, precio fijo.</p>
+      <p class="text-xs t4 mt-2">Carta Digital: $25.000 el primer mes y después $40.000 por mes.</p></div>
+    <a class="btn btn-p w-full" target="_blank" rel="noopener" href="${proLink()}">Quiero el plan Pro</a>
+    <button type="button" class="btn btn-s w-full" data-act="close">Ahora no</button></div>`);
 }
 function closeModal(){ const m = $('modal'); if (m) m.remove(); S.salM = null; }
 function msgScreen(title, text, icon = 'lock'){
@@ -407,6 +432,7 @@ async function loadMenu(first){
   if (data.bloqueado) { setHeader({ title: data.negocio.nombre, logo: data.negocio.logo_url }); msgScreen('Servicio temporalmente inactivo', 'Este menú digital se encuentra pausado. Por favor contactá con el local.', 'pause'); return false; }
   const sig = JSON.stringify(data); if (!first && sig === S.sig) return true;   // nada cambió: no se vuelve a dibujar
   S.sig = sig; S.neg = data.negocio; S.prods = data.productos;
+  S.soloCarta = S.neg.plan === 'carta'; if (S.soloCarta) S.neg.abierto = true;   // plan base: carta + botón "Llamar al mozo" (sin jornada, pago ni cocina)
   for (const id in S.cart) { const p = S.prods.find(x => x.id === id); if (!p || p.stock < 1) delete S.cart[id]; else S.cart[id] = Math.min(S.cart[id], p.stock); }
   { const usado = {}; S.lines = S.lines.filter(l => { const p = S.prods.find(x => x.id === l.id), o = p ? optsDe(p) : null; if (!p || p.stock < 1 || l.quitar.some(n => !o.q.includes(n)) || l.agregar.some(n => !o.a.find(e => e.n === n))) return false; const libre = p.stock - (S.cart[l.id] || 0) - (usado[l.id] || 0); if (libre < 1) return false; l.qty = Math.min(l.qty, libre); usado[l.id] = (usado[l.id] || 0) + l.qty; return true; }); }
   if (first) {
@@ -492,14 +518,14 @@ function pubShell(){
   $('co').onsubmit = enviarPedido;
   syncEntrega();
 }
-const pagoSel = () => (document.querySelector('input[name=f_pago]:checked') || {}).value || 'efectivo';
+const pagoSel = () => S.soloCarta ? 'efectivo' : (document.querySelector('input[name=f_pago]:checked') || {}).value || 'efectivo';
 function syncPago(){
   const t = pagoSel() === 'transferencia' && S.neg && S.neg.alias_mp;
   $('aliasBox').classList.toggle('hidden', !t);
   if (t) { $('aliasTxt').textContent = S.neg.alias_mp; $('aliasTit').textContent = S.neg.titular_mp ? 'A nombre de: ' + S.neg.titular_mp : ''; }
 }
 const entregaSel = () => $('f_ent').value;
-const btnTxt = () => S.neg && S.neg.modo === 'turnos' ? 'Pedir mi turno' : entregaSel() === 'local' ? 'Enviar pedido al local' : 'Enviar pedido';
+const btnTxt = () => S.soloCarta ? 'Pedir y llamar al mozo' : S.neg && S.neg.modo === 'turnos' ? 'Pedir mi turno' : entregaSel() === 'local' ? 'Enviar pedido al local' : 'Enviar pedido';
 function syncEntrega(){ if ($('send')) $('send').innerHTML = (S.neg && S.neg.modo === 'turnos' ? ic('ticket') : entregaSel() === 'local' ? ic('utensils') : ic('check')) + btnTxt(); $('dirBox').classList.toggle('hidden', entregaSel() !== 'delivery'); $('f_dir').required = $('f_tel').required = entregaSel() === 'delivery'; $('mesaBox').classList.toggle('hidden', entregaSel() !== 'local'); $('f_mesa').required = entregaSel() === 'local'; $('mesaAviso').classList.toggle('hidden', !(entregaSel() === 'local' && mesaRegla('ubicacion'))); }
 const mesaRegla = k => !!(S.neg && S.neg.mesa_reglas && S.neg.mesa_reglas[k]);
 function applyModo(){
@@ -510,6 +536,15 @@ function applyModo(){
   if (t) { $('f_ent').value = 'retiro'; S.mesaQR = null; }
   syncEntrega();
 }
+function applyBase(){
+  const b = !!S.soloCarta, h = (id, v) => { const e = $(id); if (e) e.classList.toggle('hidden', v); };
+  const nom = $('f_nombre'); if (nom) { nom.closest('div').classList.toggle('hidden', b); nom.required = !b; if (b) nom.value = 'Mesa'; }
+  if (b && S.neg.modo !== 'turnos') { $('f_ent').value = 'local'; h('entBox', true); }
+  const pl = $('payOpts'); if (pl) pl.parentElement.classList.toggle('hidden', b); if (b) h('aliasBox', true);
+  const pv = $('co') && $('co').querySelector('[data-k=priv]'); if (pv && pv.parentElement) pv.parentElement.classList.toggle('hidden', b);
+  syncEntrega();
+  if (b && S.neg.modo !== 'turnos' && S.mesaQR) h('mesaBox', true);
+}
 function paintPublic(){
   applyModo();
   $('cNom').textContent = S.neg.nombre;
@@ -517,8 +552,10 @@ function paintPublic(){
   const pt = safeImg(S.neg.portada_url);
   if (pt) { $('hero').style.background = `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.62)),url("${pt}") center/cover no-repeat`; $('hero').style.color = '#fff'; }
   const ab = S.neg.abierto;
+  applyBase();
   const pm = [S.neg.acepta_efectivo !== false ? 'efectivo' : '', S.neg.acepta_transf !== false && S.neg.alias_mp ? 'transferencia' : ''].filter(Boolean);
-  $('cEst').innerHTML = `<span class="inline-flex items-center gap-2 font-semibold rounded-full" style="background:#fff;padding:.3rem .8rem;color:${ab ? '#0a7a4f' : '#b42318'}"><span class="w-2 h-2 rounded-full ${ab ? 'luz' : ''}" style="background:currentColor"></span>${ab ? 'Abierto, tomando pedidos' : 'Cerrado en este momento · no se toman pedidos'}</span>`
+  if (S.soloCarta) $('cEst').innerHTML = (S.mesaQR ? `<span class="inline-flex items-center gap-1.5 font-semibold">${ic('utensils')}Estás en la Mesa ${S.mesaQR}</span>` : '') + `<span class="inline-flex items-center gap-1.5">Elegí lo que quieras y tocá “Pedir y llamar al mozo”. El mozo viene y anota tu pedido a mano.</span>`;
+  else $('cEst').innerHTML = `<span class="inline-flex items-center gap-2 font-semibold rounded-full" style="background:#fff;padding:.3rem .8rem;color:${ab ? '#0a7a4f' : '#b42318'}"><span class="w-2 h-2 rounded-full ${ab ? 'luz' : ''}" style="background:currentColor"></span>${ab ? 'Abierto, tomando pedidos' : 'Cerrado en este momento · no se toman pedidos'}</span>`
     + (S.mesaQR ? `<span class="inline-flex items-center gap-1.5 font-semibold">${ic('utensils')}Estás en la Mesa ${S.mesaQR}</span>` : '')
     + (S.neg.modo === 'turnos' ? `<span class="inline-flex items-center gap-1.5 font-semibold">${ic('ticket')}Pedidos por turno · retirás en persona</span>` : `<span class="inline-flex items-center gap-1.5">${ic('bike')}Delivery: consultá el costo por WhatsApp</span>`)
     + (pm.length ? `<span class="inline-flex items-center gap-1.5">${ic('card')}${pm.map((p, i) => i ? PAGO_TXT[p].toLowerCase() : PAGO_TXT[p]).join(' o ')}</span>` : '');
@@ -584,7 +621,7 @@ function card(p){
   const foto = img ? `<img src="${esc(img)}" loading="lazy" decoding="async" alt="" class="w-full h-full object-cover">` : `<span class="text-4xl">${catIcon(p.categoria)}</span>`;
   const accion = ago ? '' : !abierto ? '' : cu ? cuBtn(false) : q ? `<div class="absolute -bottom-3 left-1/2 -translate-x-1/2 card !rounded-full px-1.5 py-1 shadow-lg">${stepper(p.id, q)}</div>`
     : `<button class="absolute -bottom-3 right-2 btn btn-p btn-sq !rounded-full shadow-lg" data-act="add" data-id="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)}">${ic('plus', '!w-5 !h-5')}</button>`;
-  const precio = `<span class="font-bold t1 text-base">${money(p.precio)}</span>${ago ? '<span class="tag tag-mut">Agotado</span>' : p.stock <= 3 ? `<span class="tag tag-wrn">Quedan ${p.stock}</span>` : ''}${!ago && !abierto ? '<span class="text-xs t4">Cerrado</span>' : ''}${cu && !ago ? '<span class="tag tag-mut">Personalizable</span>' : ''}`;
+  const precio = `<span class="font-bold t1 text-base">${money(p.precio)}</span>${ago ? '<span class="tag tag-mut">Agotado</span>' : p.stock <= 3 ? `<span class="tag tag-wrn">Quedan ${p.stock}</span>` : ''}${!ago && !abierto && !S.soloCarta ? '<span class="text-xs t4">Cerrado</span>' : ''}${cu && !ago ? '<span class="tag tag-mut">Personalizable</span>' : ''}`;
   if (img) {
     const acc2 = ago || !abierto ? '' : cu ? cuBtn(true) : q ? `<div class="absolute bottom-3 right-3 card !rounded-full px-1.5 py-1 shadow-lg">${stepper(p.id, q)}</div>`
       : `<button class="absolute bottom-3 right-3 btn btn-p btn-sq !rounded-full shadow-lg" style="width:2.75rem;height:2.75rem" data-act="add" data-id="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)}">${ic('plus', '!w-5 !h-5')}</button>`;
@@ -698,10 +735,11 @@ async function enviarPedido(e){
   if (!items.length) return toast('Agregá productos al pedido');
   const hp = $('f_web'); if (hp && hp.value) return;   // campo trampa para bots: una persona nunca lo ve ni lo completa
   if (Date.now() - (S.lastSend || 0) < 15000) return toast('Esperá unos segundos antes de enviar otro pedido');
-  const tur = S.neg.modo === 'turnos', pg = pagoSel(), ent = tur ? 'retiro' : entregaSel(), loc = ent === 'local', nombre = tur ? [$('f_nombre').value, $('f_ap').value].map(v => v.trim()).filter(Boolean).join(' ') : $('f_nombre').value.trim(), dir = $('f_dir').value.trim(), ref = $('f_ref').value.trim();
+  let nombre; const tur = S.neg.modo === 'turnos', pg = pagoSel(), ent = tur ? 'retiro' : S.soloCarta ? 'local' : entregaSel(), loc = ent === 'local'; nombre = tur ? [$('f_nombre').value, $('f_ap').value].map(v => v.trim()).filter(Boolean).join(' ') : $('f_nombre').value.trim(), dir = $('f_dir').value.trim(), ref = $('f_ref').value.trim();
   const mesa = S.mesaQR ? String(S.mesaQR) : $('f_mesa').value.trim(), tel = $('f_tel').value.replace(/\D/g, '');
+  const base = !!S.soloCarta; if (base) { nombre = 'Mesa ' + mesa; if (!mesa) return toast('Poné el número de tu mesa'); }
   if (tur && (!$('f_nombre').value.trim() || !$('f_ap').value.trim())) return toast('Poné tu nombre y tu apellido');
-  if (!tur && nombre.split(/\s+/).filter(Boolean).length < 2) return toast('Poné tu nombre y tu apellido');
+  if (!tur && !S.soloCarta && nombre.split(/\s+/).filter(Boolean).length < 2) return toast('Poné tu nombre y tu apellido');
   if (ent === 'local' && !mesa) return toast('Poné el número de tu mesa');
   if (ent === 'delivery' && (tel.length < 8 || tel.length > 16)) return toast('Poné tu WhatsApp con código de área, solo números');
   if (envDelivery() && !(S.envio && S.envio.ok)) return toast('Compartí tu ubicación para calcular el envío');
@@ -726,10 +764,26 @@ async function enviarPedido(e){
       : m.includes('LOCAL_CERRADO') ? 'El local acaba de cerrar'
       : m.includes('CLAVE_MESA') ? 'Este QR ya no es válido. Pedile al mozo la tarjeta de tu mesa y escaneala de nuevo.'
       : m.includes('MUCHOS_PEDIDOS') ? 'El local tiene muchos pedidos en este momento. Probá de nuevo en un minuto.'
-      : m.includes('LEJOS_DEL_LOCAL') ? 'Parece que no estás en el local. Pedile al mozo que te tome el pedido.' : m.includes('MESA_OCUPADA') ? 'Tu mesa ya tiene un pedido en curso. Esperá a que esté listo o pedile al mozo.'
+      : m.includes('LEJOS_DEL_LOCAL') ? 'Parece que no estás en el local. Pedile al mozo que te tome el pedido.' : m.includes('MESA_OCUPADA') ? (S.soloCarta ? 'Ya llamaste al mozo hace un momento. Esperá a que llegue.' : 'Tu mesa ya tiene un pedido en curso. Esperá a que esté listo o pedile al mozo.')
       : m.includes('UBICACION_REQUERIDA') && loc ? 'Activá la ubicación de tu celular para pedir desde la mesa' : m.includes('UBICACION_REQUERIDA') ? 'Compartí tu ubicación para calcular el envío' : m.includes('FUERA_DE_ZONA') ? 'Tu ubicación está fuera de la zona de envío. Elegí retiro en el local.'
       : m.includes('NOMBRE_APELLIDO') ? 'Poné tu nombre y tu apellido' : m.includes('PAGO_NO') ? 'Ese medio de pago no está disponible: elegí otro' : m.includes('DIRECCION') ? 'Falta la dirección para el delivery' : m.includes('MESA_INV') ? 'Esa mesa no existe en este local. Revisá el número.' : m.includes('MESA_REQ') ? 'Poné el número de tu mesa' : m.includes('TELEFONO') ? 'Poné tu WhatsApp para coordinar el envío' : 'No se pudo enviar el pedido. Probá de nuevo.');
     await loadMenu(false); return;
+  }
+  if (base) {
+    S.geo = null; S.cart = {}; S.lines = []; $('co').reset(); await loadMenu(false);
+    modal(`<div class="text-center">
+      <p class="text-xs t3 font-semibold">${esc(S.neg.nombre)}</p>
+      <div class="mx-auto my-3 w-16 h-16 rounded-full flex items-center justify-center" style="background:var(--acc);color:#fff">${ic('bell', '!w-8 !h-8')}</div>
+      <h2 class="fd text-2xl font-bold t1">Llamaste al mozo</h2>
+      <p class="fd font-bold tacc leading-none mt-2" style="font-size:4rem">Mesa ${esc(mesa)}</p>
+      <div class="mt-3 rounded-2xl p-3 text-left" style="background:var(--acc);color:#fff"><p class="font-bold text-base leading-snug">El mozo va a venir a tu mesa y anota tu pedido a mano.</p><p class="text-sm mt-1" style="opacity:.95">Levantá la mano y mostrale esta pantalla.</p></div>
+      <div class="cut"></div>
+      <div class="mt-3 rounded-2xl py-3 px-4 text-white" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"><p class="fd font-bold leading-tight" style="font-size:1.7rem">${new Date().toLocaleDateString('es-AR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</p><p class="text-sm font-bold mt-1">Pedido N° ${esc(String(data.nro || ''))}</p></div>
+      <ul class="text-left space-y-2 mt-2">${data.items.map(i => `<li class="sub p-3 flex items-start gap-3"><span class="fd font-bold tacc text-2xl leading-none shrink-0" style="min-width:2.2rem">${i.qty}×</span><span class="min-w-0 flex-1"><b class="t1 text-base block">${esc(i.nombre)}</b>${itemExtra(i) ? `<span class="block text-sm font-bold mt-0.5" style="color:#fbbf24">${esc(itemExtra(i))}</span>` : ''}<span class="block text-sm font-semibold mt-0.5" style="color:#e5e7eb">${money(i.precio)} c/u</span></span><b class="t1 text-base shrink-0">${money(i.precio * i.qty)}</b></li>`).join('')}</ul>
+      <div class="flex justify-between items-baseline mt-3 t1"><span class="font-semibold">Total a pagar</span><span class="fd text-2xl font-bold">${money(data.total)}</span></div>
+      <p class="text-sm font-semibold mt-1" style="color:#e5e7eb">${data.items.reduce((a, i) => a + i.qty, 0)} ítem${data.items.reduce((a, i) => a + i.qty, 0) === 1 ? '' : 's'} en total</p>
+      <button class="btn btn-p w-full !py-3 mt-5" data-act="close">Listo</button></div>`);
+    return;
   }
   const payInfo = pg === 'transferencia'
     ? `<div class="sub p-3 text-left"><p class="text-xs t3">Pagá por transferencia al alias</p><p class="tacc font-bold text-lg break-all">${esc(S.neg.alias_mp || '')}</p>${S.neg.titular_mp ? `<p class="text-xs t3">A nombre de <b class="t1">${esc(S.neg.titular_mp)}</b></p>` : ''}</div>`
@@ -978,17 +1032,27 @@ const NAV = [
   ['carta', 'box', 'Carta e inventario'], ['mesas', 'qr', 'Mesas y QR'], ['local', 'store', 'Mi local'], ['ayuda', 'help', 'Ayuda']
 ];
 const NAV_T = [['turnos', 'ticket', 'Turnos por llegada'], ['caja', 'cash', 'Caja rápida'], ['carta', 'box', 'Carta e inventario'], ['local', 'store', 'Mi local'], ['resumen', 'grid', 'Resumen'], ['stats', 'trend', 'Estadísticas'], ['ayuda', 'help', 'Ayuda']];
+const esCarta = () => !!(S.neg && S.neg.plan === 'carta');
 const esTurnos = () => !!(S.neg && S.neg.modo === 'turnos');
-const RO_OK = new Set(['close', 'guide', 'theme', 'menu', 'clrBadge', 'pfil', 'nav', 'stp', 'trk', 'trkx', 'out', 'copyLink', 'tcopytv', 'tvtoggle', 'mesacuenta', 'pushon', 'pushoff', 'tcartel', 'qr', 'mesaimp', 'mesadl', 'mesalink', 'tomar', 'legal']);
+const RO_OK = new Set(['close', 'guide', 'theme', 'menu', 'clrBadge', 'pfil', 'nav', 'stp', 'trk', 'trkx', 'out', 'copyLink', 'tcopytv', 'tvtoggle', 'mesacuenta', 'pushon', 'pushoff', 'tcartel', 'qr', 'mesaimp', 'mesadl', 'mesalink', 'tomar', 'legal', 'mas', 'probar', 'proinfo']);
 const roBanner = () => `<div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color:var(--inf)"><div class="flex items-start gap-3"><span class="kpi-i i">${ic('lock')}</span><div><p class="font-bold t1 text-sm">Modo solo lectura</p><p class="text-xs t3 mt-0.5">Estás mirando tu local en vivo desde un segundo dispositivo. Los pedidos y las ventas se actualizan solos. Para operar (cobrar, cambiar estados, editar la carta) se usa el dispositivo principal.</p></div></div><button class="btn btn-s shrink-0" data-act="tomar">Tomar el control</button></div>`;
-const vtop = () => (S.ro ? roBanner() : '') + avisoVenc();
+const proLink = () => 'https://wa.me/5493854135932?text=' + encodeURIComponent('Hola! Quiero pasar mi local ' + (S.neg.nombre || '') + ' al plan Pro de Ordenaqr');
+const proBanner = () => esCarta() ? `<div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color:var(--acc)"><div><p class="font-bold t1 text-sm">Tenés el plan Carta Digital</p><p class="text-xs t3 mt-0.5">Tus clientes ven la carta con fotos desde el QR de cada mesa y llaman al mozo desde el celular. Con el plan Pro suman pago, comandas a cocina, caja y estadísticas.</p><p class=\"text-xs t3 mt-1\">Carta Digital: $25.000 el primer mes, después $40.000 por mes. Pro: $50.000 el primer mes, después $90.000 por mes.</p></div><button type="button" class="btn btn-p shrink-0" data-act="proinfo">Ver plan Pro</button></div>` : '';
+const vtop = () => (S.ro ? roBanner() : '') + avisoVenc() + proBanner();
 function lockRO(){ if (S.ro && $('view')) $('view').querySelectorAll('form input, form select, form textarea, form button').forEach(e => { e.disabled = true; }); }
+const NAV_MAS = new Set(['stats', 'ayuda']);
+function navHtml(items){
+  const btn = ([v, i, t]) => `<button class="nav" data-act="nav" data-v="${v}"><span class="nic">${ic(i)}</span><span class="flex-1">${t}</span>${v === 'pedidos' || v === 'turnos' ? '<span id="nvPed" class="tag tag-ok hidden">0</span>' : ''}</button>`;
+  if (!S.neg || esCarta()) return items.map(btn).join('');
+  const main = items.filter(x => !NAV_MAS.has(x[0])), mas = items.filter(x => NAV_MAS.has(x[0]));
+  return main.map(btn).join('') + `<button class="nav" data-act="mas" aria-expanded="false"><span class="nic">${ic('grid')}</span><span class="flex-1">Más</span><span id="masFlecha" class="t4">▾</span></button><div id="masBox" class="hidden space-y-1" style="padding-left:.6rem">${mas.map(btn).join('')}</div>`;
+}
 function renderAdmin(){
   const n = S.neg, e = n ? estado(n) : { ok: true };
   setHeader({ title: n ? n.nombre : 'Ordenaqr', logo: n?.logo_url, sub: n ? 'Panel Caja' : 'Administración', admin: true, menu: true });
   document.title = (n ? n.nombre : 'Ordenaqr') + ' · Panel';
   if (n && !e.ok && !S.isAdmin) return renderLock();
-  const items = [...(n ? (n.modo === 'turnos' ? NAV_T : NAV).filter(x => !(S.ro && x[0] === 'caja')) : [NAV.find(x => x[0] === 'ayuda')]), ...(S.isAdmin ? [['clientes', 'users', 'Clientes']] : [])];
+  const items = [...(n ? (n.modo === 'turnos' ? NAV_T : NAV).filter(x => !(S.ro && x[0] === 'caja') && !(n.plan === 'carta' && !['carta', 'mesas', 'local', 'ayuda'].includes(x[0]))) : [NAV.find(x => x[0] === 'ayuda')]), ...(S.isAdmin ? [['clientes', 'users', 'Clientes']] : [])];
   app.innerHTML = `
   <div class="flex max-w-[1600px] mx-auto">
     <div id="ov" class="hidden fixed inset-0 z-40 bg-black/60 lg:hidden" data-act="menu"></div>
@@ -998,7 +1062,7 @@ function renderAdmin(){
         <div id="sLogo" class="rounded-xl flex items-center justify-center shrink-0 overflow-hidden font-bold" style="width:44px;height:44px;font-size:19px;background:var(--accd);color:var(--onacc)"></div>
         <div class="min-w-0"><p id="sNom" class="font-bold t1 truncate" style="font-size:15px;line-height:1.25"></p><p class="t4" style="font-size:12px;margin-top:2px">Panel del local</p></div>
       </div>
-      <nav class="flex-1 space-y-1 py-3">${items.map(([v, i, t]) => `<button class="nav" data-act="nav" data-v="${v}"><span class="nic">${ic(i)}</span><span class="flex-1">${t}</span>${v === 'pedidos' || v === 'turnos' ? '<span id="nvPed" class="tag tag-ok hidden">0</span>' : ''}</button>`).join('')}</nav>
+      <nav class="flex-1 space-y-1 py-3">${navHtml(items)}${esCarta() ? `<button type="button" class="pro-cta" style="margin-top:14px" data-act="proinfo">⭐ Activá el plan Pro<small>Pedidos por QR, cocina y caja en vivo</small></button>` : ''}</nav>
       <div class="hr pt-3 space-y-2">
         <p class="text-xs t4 px-1 truncate" title="${esc(S.user?.email || '')}">${esc(S.user?.email || '')}</p>
         <button class="btn btn-s w-full" data-act="theme">${ic('sun')}Cambiar tema</button>
@@ -1030,8 +1094,10 @@ function toggleMenu(force){
 function setView(v){
   if (S.neg) { if (S.neg.modo === 'turnos' && (v === 'pedidos' || v === 'mesas' || v === 'salon')) v = 'turnos'; else if (S.neg.modo !== 'turnos' && v === 'turnos') v = 'pedidos'; }
   if (S.ro && v === 'caja') v = 'resumen';
+  if (esCarta() && !['carta', 'mesas', 'local', 'ayuda', 'clientes'].includes(v)) v = 'carta';   // plan Carta: sin pedidos, caja ni estadísticas
   if (!['resumen', 'stats', 'pedidos', 'caja', 'carta', 'mesas', 'turnos', 'local', 'ayuda', 'clientes'].includes(v)) v = 'resumen';   // vistas que ya no existen (p. ej. el Salón)
   S.view = v; toggleMenu(false);
+  if (NAV_MAS.has(v) && $('masBox')) { $('masBox').classList.remove('hidden'); if ($('masFlecha')) $('masFlecha').textContent = '▴'; }
   document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const V = { resumen: viewResumen, stats: viewStats, pedidos: viewPedidos, caja: viewCaja, carta: viewCarta, mesas: viewMesas, turnos: viewTurnos, local: viewLocal, ayuda: viewAyuda, clientes: viewClientes }[v];
   $('view').innerHTML = vtop() + V(); window.scrollTo({ top: 0 });
@@ -1179,12 +1245,13 @@ function pasosHtml(){
   const n = S.neg, tur = n.modo === 'turnos', hecho = (S.all || []).length > 0;
   const L = [['Cargá tu carta', 'Agregá tus productos con precio y stock. Podés subir fotos de tu carta y se cargan solas.', 'carta', (S.prods || []).length > 0]];
   if (!tur) L.push(['Armá tus mesas y sus QR', 'Imprimí un QR por mesa: el cliente escanea y pide desde su lugar.', 'mesas', (n.mesas || 0) > 0]);
+  L.push(['Hacé un pedido de prueba', 'Mirá tu carta como la ve un cliente, pedí algo y fijate cómo te llega al panel.', 'probar', hecho]);
   L.push(['Subí el logo de tu local', 'Se muestra en tu menú y en los carteles de las mesas.', 'local', !!n.logo_url]);
   L.push(['Iniciá la jornada', 'Mientras esté cerrada, nadie puede pedir. Abrila cuando empieces a atender.', 'jor', !!n.jornada_abierta]);
   const ok = L.filter(x => x[3]).length; if (ok === L.length && hecho) return '';
   return `<div class="card p-5"><div class="flex items-start justify-between gap-3"><div><h3 class="font-bold t1">Primeros pasos</h3><p class="text-xs t3 mt-0.5">${ok} de ${L.length} listos. Seguí en este orden y tu local queda andando.</p></div><button class="text-xs t3 underline shrink-0" data-act="pasosoff">Ocultar</button></div>
     <div class="track mt-3"><div class="fill" style="width:${Math.max(6, ok / L.length * 100)}%"></div></div>
-    <div class="mt-3 space-y-1">${L.map(([t, d, v, f]) => `<button class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl" style="${f ? 'opacity:.6' : 'background:var(--sub)'}" ${v === 'jor' ? 'data-act="jor"' : `data-act="nav" data-v="${v}"`}><span class="shrink-0 flex items-center justify-center rounded-full" style="width:24px;height:24px;${f ? 'background:var(--acc);color:var(--onacc)' : 'border:2px solid var(--bd)'}">${f ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>' : ''}</span><span class="min-w-0"><span class="block text-sm font-semibold t1 ${f ? 'line-through' : ''}">${t}</span><span class="block text-xs t3">${d}</span></span></button>`).join('')}</div></div>`;
+    <div class="mt-3 space-y-1">${L.map(([t, d, v, f]) => `<button class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl" style="${f ? 'opacity:.6' : 'background:var(--sub)'}" ${v === 'jor' ? 'data-act="jor"' : v === 'probar' ? 'data-act="probar"' : `data-act="nav" data-v="${v}"`}><span class="shrink-0 flex items-center justify-center rounded-full" style="width:24px;height:24px;${f ? 'background:var(--acc);color:var(--onacc)' : 'border:2px solid var(--bd)'}">${f ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>' : ''}</span><span class="min-w-0"><span class="block text-sm font-semibold t1 ${f ? 'line-through' : ''}">${t}</span><span class="block text-xs t3">${d}</span></span></button>`).join('')}</div></div>`;
 }
 function viewResumen(){
   const n = S.neg, v = ventas(), tot = v.reduce((a, x) => a + Number(x.total), 0), tk = v.length ? tot / v.length : 0;
@@ -1198,11 +1265,12 @@ function viewResumen(){
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div><h2 class="text-2xl font-bold t1">Resumen del día</h2><p class="text-sm t3">${fechaHoy()}</p></div>
     <div class="flex items-center gap-3"><span class="inline-flex items-center gap-2 text-sm font-semibold ${n.jornada_abierta ? 'tok' : 't3'}"><span class="w-2 h-2 rounded-full ${n.jornada_abierta ? 'luz' : ''}" style="background:currentColor"></span>${n.jornada_abierta ? 'Local abierto' : 'Local cerrado'}</span>
+      <button data-act="probar" class="btn btn-s !px-4 !py-2.5">${ic('link')}Probar como cliente</button>
       <button data-act="jor" class="btn ${n.jornada_abierta ? 'btn-d' : 'btn-p'} !px-5 !py-2.5">${ic('power')}${n.jornada_abierta ? 'Cerrar jornada' : 'Iniciar jornada'}</button></div>
   </div>
   <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
     ${kpi('cash', '', 'Ganancias de hoy', money(tot), 'tok')}
-    ${kpi('checkc', 'i', 'Pedidos concretados', v.length)}
+    ${kpi('checkc', 'i', 'Pedidos cobrados', v.length)}
     ${kpi('receipt', 'v', 'Ticket promedio', money(tk))}
     <button data-act="nav" data-v="pedidos" class="card kc-w p-4 flex items-start gap-3 text-left"><span class="kpi-i w">${ic('clock')}</span><div><p class="text-sm t3">Por cobrar</p><p class="fd text-2xl md:text-3xl font-bold mt-0.5 ${porCobrar() ? 'twrn' : 't1'}">${porCobrar()}</p></div></button>
   </div>
@@ -1861,13 +1929,13 @@ const urlMesa = n => publicUrl() + '&mesa=' + n + (S.claves[n] ? '&k=' + S.clave
 function viewMesas(){
   const n = S.neg.mesas || 0;
   return `<div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold t1">Mesas y QR</h2><p class="text-sm t3">Un código QR distinto para cada mesa: el cliente escanea, pide y el mozo ya sabe a qué mesa llevarlo.</p></div>
-    <div class="flex gap-2 flex-wrap"><button data-act="mesaimp" class="btn btn-p ${n ? '' : 'hidden'}" id="mImp">${ic('receipt')}Imprimir todos</button></div></div>
+    <div class="flex gap-2 flex-wrap"><button data-act="probar" class="btn btn-s">${ic('link')}Probar como cliente</button><button data-act="mesaimp" class="btn btn-p ${n ? '' : 'hidden'}" id="mImp">${ic('receipt')}Imprimir todos los QR</button></div></div>
   <section class="card p-5 space-y-3">
     <div class="flex flex-wrap items-end gap-3"><div class="w-40"><label class="lbl" for="m_n">Cantidad de mesas</label><input id="m_n" type="number" inputmode="numeric" min="0" max="${MAX_MESAS}" step="1" class="inp" value="${n || ''}" placeholder="Ej: 12"></div>
       <button data-act="mesaguardar" class="btn btn-s">${ic('save')}Guardar y crear los QR</button><span class="tag tag-mut">Máximo ${MAX_MESAS} mesas</span></div>
     <p class="text-xs t3">Cada QR lleva el número de mesa adentro y el cliente no lo puede cambiar. Descargá uno por uno o imprimí todos juntos y pegalos en las mesas. Si cambiás la cantidad, los QR que ya imprimiste siguen funcionando.</p>
   </section>
-  <section id="claveSec" class="card p-5 ${n ? '' : 'hidden'}">${claveHtml()}</section>
+  <section id="claveSec" class="card p-5 ${n && !esCarta() ? '' : 'hidden'}">${claveHtml()}</section>
   <div id="mGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3"></div>`;
 }
 function claveHtml(){
@@ -1879,7 +1947,7 @@ function claveHtml(){
     <div class="flex gap-2 flex-wrap"><button data-act="mesaregsel" class="btn btn-s" ${S.selMesas.size ? '' : 'disabled style="opacity:.5"'}>${ic('lock')}Cambiar las seleccionadas (${S.selMesas.size})</button><button data-act="mesaregall" class="btn btn-s">${ic('lock')}Cambiar todas</button></div></div>
   <p class="text-[11px] t4 mt-2">Para elegir varias, tildá la casilla de cada mesa abajo.</p>`;
 }
-function paintClave(){ const e = $('claveSec'); if (e) { e.classList.toggle('hidden', !(S.neg.mesas || 0)); e.innerHTML = claveHtml(); } }
+function paintClave(){ const e = $('claveSec'); if (e) { e.classList.toggle('hidden', !(S.neg.mesas || 0) || esCarta()); e.innerHTML = claveHtml(); } }
 async function cargarClaves(){
   const { data, error } = await sb.rpc('mis_claves_mesa');
   if (error) { S.clavesOk = false; S.claves = {}; return; }
@@ -2115,7 +2183,7 @@ function ayudaCard(t, items, ico){ return `<div class="card p-5 space-y-3"><h3 c
 function ayudaAdmin(){
   return `<div><h2 class="text-xl font-bold t1">Ayuda del administrador</h2><p class="text-xs t3">Cómo manejar los locales de Ordenaqr.</p></div>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-  ${ayudaCard('Dar de alta y cobrar', ['Cuando un local se registra aparece en <b class="t1">Clientes</b> con 7 días de demo.', 'Cuando te pague (a mano), tocá <b class="t1">+30 días</b>. Para pruebas usá <b class="t1">+7</b> o <b class="t1">Demo 2d</b>.', 'Si no paga, no hace falta hacer nada: el menú se pausa solo al vencer. También podés <b class="t1">Suspender</b> y <b class="t1">Reactivar</b>.'], 'users')}
+  ${ayudaCard('Dar de alta y cobrar', ['Cuando un local se registra aparece en <b class="t1">Clientes</b> con 7 días de demo.', 'Cuando te pague (a mano), tocá <b class="t1">+30 días</b>. Para pruebas usá <b class="t1">+7</b> o <b class="t1">Demo 2d</b>.', 'Si no paga, no hace falta hacer nada: el menú se pausa solo al vencer. También podés <b class="t1">Suspender</b> y <b class="t1">Reactivar</b>, o <b class="t1">Eliminar</b> el local para siempre (borra su usuario y todos sus datos).'], 'users')}
   ${ayudaCard('Rubro del local', ['Cada local aparece con la etiqueta <b class="t1">Sin confirmar · pidió bar/carro</b>.', 'Verificá qué negocio es de verdad y elegí el rubro en el selector: <b class="t1">Bar / restaurante</b> o <b class="t1">Carro / food truck</b>.', 'El cliente no puede cambiarlo. Si te pide un cambio, lo hacés vos desde acá.'], 'store')}
   ${ayudaCard('Dispositivos', ['Cada cuenta puede usar 2 dispositivos: el principal y uno de solo lectura.', 'Si un cliente cambió de celular o perdió el equipo, tocá <b class="t1">Liberar</b> en su fila.'], 'lock')}
   ${ayudaCard('Soporte', ['Los clientes te escriben desde su sección de Ayuda, no hay botón suelto en la app.', 'Los pedidos de activación y renovación te llegan por WhatsApp con el nombre y el identificador del local.'], 'chat')}
@@ -2172,14 +2240,17 @@ function paintClientes(){
     <div class="min-w-0"><p class="font-bold t1 truncate">${esc(c.nombre)} <span class="tag ${c.e.tag} ml-1">${esc(c.e.txt)}</span></p>
       <p class="text-xs t3 mt-0.5 truncate">${esc(c.email)} · ${esc(c.whatsapp)} · <a class="underline tacc" target="_blank" rel="noopener" href="?v=${esc(c.slug)}">?v=${esc(c.slug)}</a></p>
       <p class="text-[11px] mt-0.5 flex items-center gap-2 flex-wrap"><span class="t3 font-bold">Rubro:</span><select class="inp !py-1 !w-auto text-xs" data-rubro="${esc(c.id)}"><option value="salon"${c.modo !== 'turnos' ? ' selected' : ''}>Bar / restaurante</option><option value="turnos"${c.modo === 'turnos' ? ' selected' : ''}>Carro / food truck</option></select>${c.rubro_ok ? '<span class="tag tag-ok">Confirmado</span>' : `<span class="tag tag-wrn">Sin confirmar · pidió ${c.rubro_pedido === 'turnos' ? 'carro' : 'bar'}</span>`}</p>
+      <p class="text-[11px] mt-0.5 flex items-center gap-2 flex-wrap"><span class="t3 font-bold">Plan:</span><select class="inp !py-1 !w-auto text-xs" data-plan="${esc(c.id)}"><option value="pro"${c.plan !== 'carta' ? ' selected' : ''}>Pro (todo)</option><option value="carta"${c.plan === 'carta' ? ' selected' : ''}>Carta Digital (solo menú y QR)</option></select></p>
       <p class="text-[11px] t4 mt-0.5">Alta ${fdate(c.creado_en)} · ${Number(c.ventas)} ventas concretadas · ${Number(c.dispositivos || 0)}/2 dispositivos${c.acceso_hasta ? ' · acceso hasta ' + fdate(c.acceso_hasta) : ''}</p></div>
     <div class="flex gap-2 flex-wrap shrink-0"><button class="btn btn-p" data-act="dias" data-id="${esc(c.id)}" data-d="30">+30 días</button><button class="btn btn-s" data-act="dias" data-id="${esc(c.id)}" data-d="7">+7</button><button class="btn btn-s" data-act="dias" data-id="${esc(c.id)}" data-d="2">Demo 2d</button><button class="btn btn-s" data-act="libdisp" data-id="${esc(c.id)}" title="Liberar dispositivos">Liberar</button>
-      <button class="btn ${c.suspendido ? 'btn-s' : 'btn-d'}" data-act="susp" data-id="${esc(c.id)}" data-f="${c.suspendido ? '0' : '1'}">${c.suspendido ? 'Reactivar' : 'Suspender'}</button></div></div>`).join('')
+      <button class="btn ${c.suspendido ? 'btn-s' : 'btn-d'}" data-act="susp" data-id="${esc(c.id)}" data-f="${c.suspendido ? '0' : '1'}">${c.suspendido ? 'Reactivar' : 'Suspender'}</button><button class="btn btn-d" data-act="elim" data-id="${esc(c.id)}" data-n="${esc(c.nombre)}" title="Eliminar para siempre">Eliminar</button></div></div>`).join('')
     : '<p class="t4 text-xs text-center py-8">Todavía no hay locales registrados.</p>';
 }
 
 /* ================== EVENTOS ================== */
 document.addEventListener('change', async e => {
+  const pl = e.target.closest('select[data-plan]');
+  if (pl) { const r = await sb.rpc('admin_set_plan', { p_id: pl.dataset.plan, p_plan: pl.value }); toast(r.error ? 'No se pudo cambiar el plan' : pl.value === 'carta' ? 'Plan Carta Digital activado' : 'Plan Pro activado'); return loadClientes(); }
   const el = e.target.closest('select[data-rubro]'); if (!el) return;
   const r = await sb.rpc('admin_set_modo', { p_id: el.dataset.rubro, p_modo: el.value });
   toast(r.error ? 'No se pudo cambiar el rubro. ¿Ejecutaste el archivo 19?' : 'Rubro guardado'); loadClientes();
@@ -2214,6 +2285,9 @@ document.addEventListener('click', async e => {
     case 'trkx': trkSet(null); trkDatos = null; trkLast = null; { const b = $('trkBar'); if (b) b.classList.add('hidden'); } return;
     case 'out': return logout();
     case 'nav': return setView(el.dataset.v);
+    case 'mas': { const b = $('masBox'); if (!b) return; b.classList.toggle('hidden'); if ($('masFlecha')) $('masFlecha').textContent = b.classList.contains('hidden') ? '▾' : '▴'; return; }
+    case 'proinfo': return proModal();
+    case 'probar': { const w = window.open(publicUrl(), '_blank', 'noopener'); if (!w) location.href = publicUrl(); return; }
     case 'mesaconf': return mesaSet({ mesa_confirmar: !S.neg.mesa_confirmar }, S.neg.mesa_confirmar ? 'Confirmación de mozo desactivada' : 'Ahora confirmás cada pedido de mesa');
     case 'mesauno': return mesaSet({ mesa_un_pedido: !S.neg.mesa_un_pedido }, S.neg.mesa_un_pedido ? 'Un pedido por mesa desactivado' : 'Un pedido abierto por mesa activado');
     case 'mesaubic': { if (!S.neg.mesa_ubicacion && (S.neg.lat == null || S.neg.lng == null)) return toast('Primero marcá la ubicación de tu local en “Envío por distancia”'); return mesaSet({ mesa_ubicacion: !S.neg.mesa_ubicacion }, S.neg.mesa_ubicacion ? 'Ubicación desactivada' : 'Ahora se pide la ubicación al cliente'); }
@@ -2287,6 +2361,7 @@ document.addEventListener('click', async e => {
     case 'kexacto': $('kRec').value = cajaTotal().t || ''; return paintTicket();
     case 'kcobrar': return cobrarCaja();
     case 'dias': { const r = await sb.rpc('admin_dar_dias', { p_id: id, p_dias: parseInt(el.dataset.d, 10) }); toast(r.error ? 'No se pudo actualizar' : `Se sumaron ${el.dataset.d} días`); return loadClientes(); }
+    case 'elim': { const nom = el.dataset.n || 'este local'; if (!confirm('¿ELIMINAR "' + nom + '" para siempre?\n\nSe borran su usuario, su carta, sus productos, sus mesas y todos sus pedidos. No se puede deshacer.\n\nSi solo querés cortarle el acceso, usá Suspender.')) return; if (!confirm('Última confirmación: eliminar "' + nom + '" definitivamente.')) return; const r = await sb.rpc('admin_eliminar_cliente', { p_id: id }); toast(r.error ? (/ADMIN/.test(r.error.message || '') ? 'No se puede eliminar una cuenta de administrador' : 'No se pudo eliminar') : 'Local eliminado'); return loadClientes(); }
     case 'susp': { const s = el.dataset.f === '1'; if (s && !confirm('¿Suspender el acceso de este local? Su menú público se bloquea.')) return; const r = await sb.rpc('admin_suspender', { p_id: id, p_suspender: s }); toast(r.error ? 'No se pudo actualizar' : s ? 'Acceso suspendido' : 'Acceso reactivado'); return loadClientes(); }
   }
 });
