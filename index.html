@@ -8,7 +8,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://chdajgolfdmdwngzpigg.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<title>Ordenaqr</title>
+<title>Ordena QR</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <script>(function(){var t='dark';try{t=localStorage.getItem('mx-theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');})();</script>
 <script src="supabase.js"></script>
@@ -218,7 +218,7 @@
 
 <!-- MARCA DE AGUA DISCRETA -->
 <footer class="hr py-2 px-4 pb-24 lg:pb-2 text-right" style="background:var(--bg)">
-  <p class="select-none" style="font-size:11px;opacity:.5;letter-spacing:.01em">© 2026 Ordenaqr · App creada por Martín Figueroa Wottitz · Todos los derechos reservados · v2026.12.33</p>
+  <p class="select-none" style="font-size:11px;opacity:.5;letter-spacing:.01em">© 2026 Ordena QR · App creada por Martín Figueroa Wottitz · Todos los derechos reservados · v2026.12.35</p>
   <p class="mt-1" style="font-size:12px;opacity:.75"><button data-act="legal" data-k="priv" class="underline">Privacidad y seguridad</button> · <button data-act="legal" data-k="reem" class="underline">Cancelación y pagos</button></p>
 </footer>
 
@@ -458,7 +458,7 @@ async function loadMenu(first){
     }
   }
   setHeader({ title: S.neg.nombre, logo: S.neg.logo_url, sub: 'Menú digital' });
-  document.title = S.neg.nombre + ' · Ordenaqr';
+  document.title = S.neg.nombre + ' · Ordena QR';
   paintPublic();
   return true;
 }
@@ -1063,7 +1063,7 @@ function navHtml(items){
 function renderAdmin(){
   const n = S.neg, e = n ? estado(n) : { ok: true };
   setHeader({ title: n ? n.nombre : 'Ordenaqr', logo: n?.logo_url, sub: n ? 'Panel Caja' : 'Administración', admin: true, menu: true });
-  document.title = (n ? n.nombre : 'Ordenaqr') + ' · Panel';
+  document.title = (n ? n.nombre : 'Ordena QR') + ' · Panel';
   if (n && !e.ok && !S.isAdmin) return renderLock();
   const items = [...(n ? (n.modo === 'turnos' ? NAV_T : NAV).filter(x => !(S.ro && x[0] === 'caja') && !(n.plan === 'carta' && !['carta', 'mesas', 'local', 'ayuda'].includes(x[0]))) : [NAV.find(x => x[0] === 'ayuda')]), ...(S.isAdmin ? [['clientes', 'users', 'Clientes']] : [])];
   app.innerHTML = `
@@ -1822,7 +1822,7 @@ function cocAcciones(x){
 /* ---- Pantalla de cocina (tablet o celular de la cocina): ?v=slug&cocina=1 ---- */
 async function initCocina(){
   document.querySelectorAll('header.bar, footer').forEach(el => el.classList.add('hidden'));
-  document.title = 'Cocina · Ordenaqr';
+  document.title = 'Cocina · Ordena QR';
   const KEY = 'mx-coc-' + SLUG, TTL = 12 * 3600e3;
   const getPin = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && /^[0-9]{6}$/.test(o.p) && Date.now() - o.t < TTL) return o.p; } catch {} return null; };
   const savePin = p => { try { localStorage.setItem(KEY, JSON.stringify({ p, t: Date.now() })); } catch {} };
@@ -1912,7 +1912,7 @@ async function initCocina(){
 /* ---- Pantalla de turnos (tablet / TV): ?v=slug&tv=1 ---- */
 async function initTV(){
   document.querySelectorAll('header.bar, footer').forEach(el => el.classList.add('hidden'));
-  document.title = 'Turnos · Ordenaqr';
+  document.title = 'Turnos · Ordena QR';
   app.innerHTML = `<div class="min-h-screen p-4 md:p-8 flex flex-col gap-6" style="background:var(--bg)">
     <div class="flex items-center justify-between gap-4"><h1 id="tvN" class="fd text-3xl md:text-5xl font-bold t1 truncate"></h1><span id="tvC" class="text-sm t4"></span></div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
@@ -2041,7 +2041,7 @@ function parseCarta(txt){
 }
 function importModal(){
   S.imp = []; S.impMeta = null;
-  modal(`<div class="space-y-3"><h2 class="text-lg font-bold t1">Importar mi carta</h2>
+  modal(`<div class="space-y-3"><button type="button" class="btn btn-s" data-act="close">← Volver</button><h2 class="text-lg font-bold t1">Importar mi carta</h2>
     <p class="text-xs t3">Elegí cómo traer tu carta y armamos tus productos, categorías y precios. También puede traer tu nombre y logo. Siempre vas a poder revisar y corregir antes de guardar.</p>
     <div class="sub p-3 space-y-2"><p class="text-sm font-semibold t1">Con un link</p><p class="text-xs t3">Web, Fudo, Instagram, PDF o una imagen de tu carta.</p>
       <div class="flex gap-2"><input id="i_u" class="inp" placeholder="https://menu.fu.do/tu-local" inputmode="url" autocomplete="off"><button id="i_go" class="btn btn-p shrink-0">Importar</button></div></div>
@@ -2052,7 +2052,7 @@ function importModal(){
       <textarea id="i_t" rows="4" class="inp" placeholder="PIZZAS&#10;Muzzarella ....... 9500&#10;Fugazzeta 11.000"></textarea>
       <button id="i_an" class="btn btn-p w-full">Analizar texto</button></div>
     <p class="text-xs t3" style="padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.1);color:var(--t2)">✋ ¿Preferís hacerlo a mano? Cerrá esta ventana y tocá <b>“Nuevo producto”</b>.</p>
-    <div id="i_pv"></div></div>`, true);
+    <div id="i_pv"></div><button type="button" class="btn btn-s w-full !py-3" data-act="close">← Volver</button></div>`, true);
   $('i_foto').onclick = () => $('i_f').click();
   $('i_f').onchange = async () => {
     const fs = [...$('i_f').files].slice(0, 12); if (!fs.length) return;

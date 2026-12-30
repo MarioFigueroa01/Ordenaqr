@@ -1,6 +1,6 @@
 {
-  "name": "Ordenaqr · Panel",
-  "short_name": "Ordenaqr",
+  "name": "Ordena QR · Panel",
+  "short_name": "Ordena QR",
   "description": "Panel de pedidos para locales gastronómicos",
   "start_url": "./",
   "scope": "./",
