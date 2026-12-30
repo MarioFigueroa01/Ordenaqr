@@ -218,7 +218,7 @@
 
 <!-- MARCA DE AGUA DISCRETA -->
 <footer class="hr py-2 px-4 pb-24 lg:pb-2 text-right" style="background:var(--bg)">
-  <p class="select-none" style="font-size:11px;opacity:.5;letter-spacing:.01em">© 2026 Ordena QR · App creada por Martín Figueroa Wottitz · Todos los derechos reservados · v2026.12.37</p>
+  <p class="select-none" style="font-size:11px;opacity:.5;letter-spacing:.01em">© 2026 Ordena QR · App creada por Martín Figueroa Wottitz · Todos los derechos reservados · v2026.12.38</p>
   <p class="mt-1" style="font-size:12px;opacity:.75"><button data-act="legal" data-k="priv" class="underline">Privacidad y seguridad</button> · <button data-act="legal" data-k="reem" class="underline">Cancelación y pagos</button></p>
 </footer>
 
@@ -497,6 +497,7 @@ function pubShell(){
             <div id="entBox"><label class="lbl" for="f_ent">¿Cómo lo querés?</label>
               <select id="f_ent" class="inp"><option value="retiro">Retiro en el local</option><option value="local">Consumo en el local</option><option value="delivery">Envío a domicilio</option></select></div>
             <div id="mesaBox" class="hidden pl-3 border-l-2" style="border-color:var(--acc)"><label class="lbl" for="f_mesa">N° de mesa</label><input id="f_mesa" class="inp" maxlength="12" placeholder="Ej: 5" autocomplete="off"><p class="text-xs t4 mt-1">Así el mozo sabe a qué mesa llevarte el pedido.</p><p id="mesaAviso" class="hidden text-xs t3 mt-1.5 sub p-2.5">Te vamos a pedir tu ubicación para confirmar que estás en el local.</p></div>
+            <div id="mesaFalta" class="hidden text-sm font-semibold" style="padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.14);color:var(--t1)">Para pedir, escaneá el QR de tu mesa. Si no lo tenés a mano, pedile la tarjeta al mozo.</div>
             <div id="dirBox" class="hidden space-y-3 pl-3 border-l-2" style="border-color:var(--acc)">
               <div id="envInfo" class="sub p-3 text-xs t2 flex gap-2"><span class="tacc shrink-0">${ic('bike', '!w-4 !h-4')}</span><span><b class="t1">El costo del envío no está incluido.</b> Lo coordina el local con vos por WhatsApp, según tu zona.</span></div>
               <div><label class="lbl" for="f_tel">Tu WhatsApp</label><input id="f_tel" class="inp" inputmode="tel" maxlength="20" placeholder="Ej: 3854123456" autocomplete="tel"></div>
@@ -539,7 +540,7 @@ function syncPago(){
 }
 const entregaSel = () => $('f_ent').value;
 const btnTxt = () => S.soloCarta ? 'Pedir y llamar al mozo' : S.neg && S.neg.modo === 'turnos' ? 'Pedir mi turno' : entregaSel() === 'local' ? 'Enviar pedido al local' : 'Enviar pedido';
-function syncEntrega(){ if ($('send')) $('send').innerHTML = (S.neg && S.neg.modo === 'turnos' ? ic('ticket') : entregaSel() === 'local' ? ic('utensils') : ic('check')) + btnTxt(); $('dirBox').classList.toggle('hidden', entregaSel() !== 'delivery'); $('f_dir').required = $('f_tel').required = entregaSel() === 'delivery'; $('mesaBox').classList.toggle('hidden', entregaSel() !== 'local'); $('f_mesa').required = entregaSel() === 'local'; $('mesaAviso').classList.toggle('hidden', !(entregaSel() === 'local' && mesaRegla('ubicacion'))); }
+function syncEntrega(){ if ($('send')) $('send').innerHTML = (S.neg && S.neg.modo === 'turnos' ? ic('ticket') : entregaSel() === 'local' ? ic('utensils') : ic('check')) + btnTxt(); $('dirBox').classList.toggle('hidden', entregaSel() !== 'delivery'); $('f_dir').required = $('f_tel').required = entregaSel() === 'delivery'; $('mesaBox').classList.add('hidden'); $('f_mesa').required = false; if ($('mesaFalta')) $('mesaFalta').classList.toggle('hidden', !(entregaSel() === 'local' && !S.mesaQR)); $('mesaAviso').classList.toggle('hidden', !(entregaSel() === 'local' && mesaRegla('ubicacion'))); }
 const mesaRegla = k => !!(S.neg && S.neg.mesa_reglas && S.neg.mesa_reglas[k]);
 function applyModo(){
   const t = S.neg.modo === 'turnos';
@@ -556,7 +557,6 @@ function applyBase(){
   const pl = $('payOpts'); if (pl) pl.parentElement.classList.toggle('hidden', b); if (b) h('aliasBox', true);
   const pv = $('co') && $('co').querySelector('[data-k=priv]'); if (pv && pv.parentElement) pv.parentElement.classList.toggle('hidden', b);
   syncEntrega();
-  if (b && S.neg.modo !== 'turnos' && S.mesaQR) h('mesaBox', true);
 }
 function paintPublic(){
   applyModo();
@@ -749,11 +749,11 @@ async function enviarPedido(e){
   const hp = $('f_web'); if (hp && hp.value) return;   // campo trampa para bots: una persona nunca lo ve ni lo completa
   if (Date.now() - (S.lastSend || 0) < 15000) return toast('Esperá unos segundos antes de enviar otro pedido');
   let nombre; const tur = S.neg.modo === 'turnos', pg = pagoSel(), ent = tur ? 'retiro' : S.soloCarta ? 'local' : entregaSel(), loc = ent === 'local'; nombre = tur ? [$('f_nombre').value, $('f_ap').value].map(v => v.trim()).filter(Boolean).join(' ') : $('f_nombre').value.trim(), dir = $('f_dir').value.trim(), ref = $('f_ref').value.trim();
-  const mesa = S.mesaQR ? String(S.mesaQR) : $('f_mesa').value.trim(), tel = $('f_tel').value.replace(/\D/g, '');
-  const base = !!S.soloCarta; if (base) { nombre = 'Mesa ' + mesa; if (!mesa) return toast('Poné el número de tu mesa'); }
+  const mesa = S.mesaQR ? String(S.mesaQR) : '', tel = $('f_tel').value.replace(/\D/g, '');
+  const base = !!S.soloCarta; if (base) { nombre = 'Mesa ' + mesa; if (!mesa) return toast('Escaneá el QR de tu mesa para pedir'); }
   if (tur && (!$('f_nombre').value.trim() || !$('f_ap').value.trim())) return toast('Poné tu nombre y tu apellido');
   if (!tur && !S.soloCarta && nombre.split(/\s+/).filter(Boolean).length < 2) return toast('Poné tu nombre y tu apellido');
-  if (ent === 'local' && !mesa) return toast('Poné el número de tu mesa');
+  if (ent === 'local' && !mesa) return toast('Escaneá el QR de tu mesa para pedir');
   if (ent === 'delivery' && (tel.length < 8 || tel.length > 16)) return toast('Poné tu WhatsApp con código de área, solo números');
   if (envDelivery() && !(S.envio && S.envio.ok)) return toast('Compartí tu ubicación para calcular el envío');
   const btn = $('send'); btn.disabled = true;
